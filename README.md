@@ -4,11 +4,11 @@
 
 **Portfolio case study:** How can a database prevent duplicate logical payments, retain retry and refund history, and identify inconsistencies between internal records and a payment provider?
 
-> **Demo project — no real payments.** This is a self-directed educational implementation using fictional AUD transactions and simulated providers. It does not connect to a bank or process real money and is not production-ready payment infrastructure.
+> Demo project — no real payments. This is a self-directed educational implementation using fictional AUD transactions and simulated providers. It does not connect to a bank or process real money and is not production-ready payment infrastructure.
 
 ## Explore the project — no installation needed
 
-You can review this project entirely on GitHub. **You do not need Docker, PostgreSQL, or any programming software to view the documentation and results.**
+You can review this project entirely on GitHub. You do not need Docker, PostgreSQL, or any programming software to view the documentation and results.
 
 | Start here | What you will see |
 |---|---|
@@ -18,22 +18,20 @@ You can review this project entirely on GitHub. **You do not need Docker, Postgr
 | **[SQL Analytics](sql/04_analytics.sql)** | Queries for payments, retries, refunds, reconciliation and ledger checks |
 | **[Database Tests](tests/05_smoke_tests.sql)** | Integrity tests for duplicate prevention, refunds, ledger and reconciliation |
 
-The main findings from the local run are summarised below. **Technical setup is optional and appears near the end of this README.**
+The main findings from the local run are summarised below. Technical setup is optional and appears near the end of this README.
 
 ## At a glance: observed SQL results
 
-These results come from **fictional seed data** executed on **19 December 2026** using PostgreSQL 16 on Windows. They are not real financial performance metrics.
-
 | Analysis | Result | Business interpretation |
 |---|---|---|
-| **Payment attempt success** | **5 of 6 attempts succeeded (83.33%)** | Attempt success is different from order conversion. |
-| **Payment retry** | **ORD-1002:** failed first, succeeded on attempt 2 | Keeping attempt history reveals friction hidden by a final `succeeded` status. |
-| **Provider reconciliation** | **3 matched / 3 exceptions** | Three cases need review rather than automatic adjustment. |
-| **Amount mismatch** | Internal **A$30** vs provider **A$35** | Flags an **A$5 difference**; the correct source is not yet established. |
-| **Missing provider report** | Internal **A$80** payment with no matched provider report | Missing data is not the same as zero or confirmed loss. |
-| **Provider-only record** | Provider **A$24** transaction with no internal match | Flags a transaction for investigation. |
-| **Partial refunds** | **A$25 refunded** across **2** of 5 paid orders | Refunds must be tracked separately to avoid over-refunding. |
-| **Ledger balance audit** | **0 discrepancies** across 2 demo accounts | Cached balances agree with ledger-derived balances in the seed data. |
+| **Payment attempt success** | 5 of 6 attempts succeeded (83.33%) | Attempt success is different from order conversion. |
+| **Payment retry** | ORD-1002: failed first, succeeded on attempt 2 | Keeping attempt history reveals friction hidden by a final `succeeded` status. |
+| **Provider reconciliation** | 3 matched / 3 exceptions | Three cases need review rather than automatic adjustment. |
+| **Amount mismatch** | Internal A$30 vs provider A$35 | Flags an A$5 difference; the correct source is not yet established. |
+| **Missing provider report** | Internal A$80 payment with no matched provider report | Missing data is not the same as zero or confirmed loss. |
+| **Provider-only record** | Provider A$24 transaction with no internal match | Flags a transaction for investigation. |
+| **Partial refunds** | A$25 refunded across 2 of 5 paid orders | Refunds must be tracked separately to avoid over-refunding. |
+| **Ledger balance audit** | 0 discrepancies across 2 demo accounts | Cached balances agree with ledger-derived balances in the seed data. |
 
 **Validation status:** The provided SQL smoke tests returned `PASS` locally for demo counts, balanced journals, snapshot consistency, duplicate protection, refund caps, journal immutability and reconciliation scenarios. The Docker container reported **healthy**. These tests do not establish safety under real-world concurrency or actual payment-provider integration.
 
@@ -41,11 +39,11 @@ These results come from **fictional seed data** executed on **19 December 2026**
 
 A simple system with only `orders` and `payments` cannot explain whether a failed transaction was retried, whether a refund has already been processed, or why an external provider's report disagrees with internal records. A useful payment database must make those events traceable and protect financial invariants even when requests are repeated.
 
-This project demonstrates a **relational database design** that separates business orders from payment requests, attempts, refunds, accounting entries and provider reports. SQL queries convert that history into actionable exception monitoring and operational insights.
+This project demonstrates a relational database design that separates business orders from payment requests, attempts, refunds, accounting entries and provider reports. SQL queries convert that history into actionable exception monitoring and operational insights.
 
 ## Database design
 
-**[Open the complete 12-table ERD](docs/ERD.md)** — GitHub renders its Mermaid diagram directly. The diagram also explains why the ledger's polymorphic reference is **not** drawn as a conventional foreign key.
+**[Open the complete 12-table ERD](docs/ERD.md)** — GitHub renders its Mermaid diagram directly. The diagram also explains why the ledger's polymorphic reference is not drawn as a conventional foreign key.
 
 A simplified overview of the workflow:
 
@@ -79,7 +77,7 @@ flowchart LR
 
 ## Example SQL analysis
 
-The project includes **eight analytical SQL queries** in **[sql/04_analytics.sql](sql/04_analytics.sql)**. Two examples:
+The project includes eight analytical SQL queries in **[sql/04_analytics.sql](sql/04_analytics.sql)**. Two examples:
 
 **Find reconciliation exceptions**
 
@@ -151,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 
 This creates a local PostgreSQL 16 container, runs schema/functions, loads fictional data, performs analytics and executes smoke tests. The demo PostgreSQL server binds only to `127.0.0.1:5435`.
 
-**Warning:** `sql/01_schema.sql` drops and recreates the `payment_demo` schema. Run this **only with the local demo database**, never a real database containing important data.
+**Warning:** `sql/01_schema.sql` drops and recreates the `payment_demo` schema. Run this only with the local demo database, never a real database containing important data.
 
 ### macOS / Linux
 
@@ -165,7 +163,7 @@ bash scripts/setup.sh
 - Port: `5435`
 - Database: `payment_demo`
 - User: `demo`
-- Password: `demo_only_local_password` (**local demo credential only**)
+- Password: `demo_only_local_password` (local demo credential only)
 
 ### Manual script order
 
@@ -183,6 +181,6 @@ Run `sql/01_schema.sql`, `sql/02_functions.sql`, `sql/03_seed.sql`, `sql/04_anal
 
 ## Limitations and inspiration
 
-This is an educational database demo, **not an operational payments product**. The external payment providers and webhook events are simulated. Real deployments require provider-side idempotency, signed webhook verification, replay controls, restricted privileges, chargeback handling, operational recovery, security testing and proper concurrency testing. Database transactions alone cannot undo a payment performed externally.
+This is an educational database demo, not an operational payments product. The external payment providers and webhook events are simulated. Real deployments require provider-side idempotency, signed webhook verification, replay controls, restricted privileges, chargeback handling, operational recovery, security testing and proper concurrency testing. Database transactions alone cannot undo a payment performed externally.
 
 The project is a self-directed implementation informed by a Vietnamese learning article supplied by the project author on payment database design, idempotency, attempts, refunds, ledger recording, balance snapshots and reconciliation. The repository contains a fictional PostgreSQL schema, logic, sample scenarios and test queries implementing those ideas.
