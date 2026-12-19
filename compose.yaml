@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: payment-demo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo_only_local_password
+      POSTGRES_DB: payment_demo
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - payment_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d payment_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  payment_pgdata:
